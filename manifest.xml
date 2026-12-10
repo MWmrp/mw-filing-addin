@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Add-in manifest: tells Outlook what the add-in is called, where its web page lives,
+     and where its button goes. Used for sideloading during development. -->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
+           xsi:type="MailApp">
+  <Id>244b825f-aa11-4648-a957-d8c4b08a342f</Id>
+  <Version>0.6.0.0</Version>
+  <ProviderName>Mann Williams</ProviderName>
+  <DefaultLocale>en-GB</DefaultLocale>
+  <DisplayName DefaultValue="MW Filing"/>
+  <Description DefaultValue="File emails to Mann Williams job folders."/>
+  <IconUrl DefaultValue="https://mwmrp.github.io/mw-filing-addin/assets/icon-64.png"/>
+  <HighResolutionIconUrl DefaultValue="https://mwmrp.github.io/mw-filing-addin/assets/icon-128.png"/>
+  <SupportUrl DefaultValue="https://mwmrp.github.io/mw-filing-addin/"/>
+  <AppDomains>
+    <AppDomain>https://mwmrp.github.io</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Mailbox"/>
+  </Hosts>
+  <Requirements>
+    <Sets>
+      <Set Name="Mailbox" MinVersion="1.1"/>
+    </Sets>
+  </Requirements>
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://mwmrp.github.io/mw-filing-addin/index.html"/>
+        <RequestedHeight>250</RequestedHeight>
+      </DesktopSettings>
+    </Form>
+    <Form xsi:type="ItemEdit">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://mwmrp.github.io/mw-filing-addin/index.html"/>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+  <!-- Read/write mailbox: needed to see which emails are selected (batch filing) and to create the "Filed" category. Own mailbox only; cannot send mail. -->
+  <Permissions>ReadWriteMailbox</Permissions>
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Edit"/>
+  </Rule>
+  <DisableEntityHighlighting>false</DisableEntityHighlighting>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Requirements>
+      <bt:Sets DefaultMinVersion="1.3">
+        <bt:Set Name="Mailbox"/>
+      </bt:Sets>
+    </Requirements>
+    <Hosts>
+      <Host xsi:type="MailHost">
+        <DesktopFormFactor>
+          <!-- Button shown when reading an email -->
+          <ExtensionPoint xsi:type="MessageReadCommandSurface">
+            <OfficeTab id="TabDefault">
+              <Group id="mwFilingGroup">
+                <Label resid="GroupLabel"/>
+                <Control xsi:type="Button" id="mwFileEmailButton">
+                  <Label resid="ButtonLabel"/>
+                  <Supertip>
+                    <Title resid="ButtonLabel"/>
+                    <Description resid="ButtonTooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon16"/>
+                    <bt:Image size="32" resid="Icon32"/>
+                    <bt:Image size="80" resid="Icon80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="TaskpaneUrl"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon16" DefaultValue="https://mwmrp.github.io/mw-filing-addin/assets/icon-16.png"/>
+        <bt:Image id="Icon32" DefaultValue="https://mwmrp.github.io/mw-filing-addin/assets/icon-32.png"/>
+        <bt:Image id="Icon80" DefaultValue="https://mwmrp.github.io/mw-filing-addin/assets/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="TaskpaneUrl" DefaultValue="https://mwmrp.github.io/mw-filing-addin/index.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="GroupLabel" DefaultValue="MW Filing"/>
+        <bt:String id="ButtonLabel" DefaultValue="File email"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="ButtonTooltip" DefaultValue="File this email to a Mann Williams job folder."/>
+      </bt:LongStrings>
+    </Resources>
+
+    <!-- Newer Outlook (Mailbox 1.12+): adds the compose button and the check when you press Send. -->
+    <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
+      <Requirements>
+        <bt:Sets DefaultMinVersion="1.12">
+          <bt:Set Name="Mailbox"/>
+        </bt:Sets>
+      </Requirements>
+      <Hosts>
+        <Host xsi:type="MailHost">
+          <Runtimes>
+            <!-- Background page that runs the Send check -->
+            <Runtime resid="WebViewRuntime.Url">
+              <Override type="javascript" resid="JSRuntime.Url"/>
+            </Runtime>
+          </Runtimes>
+          <DesktopFormFactor>
+            <!-- Button shown when reading an email -->
+            <ExtensionPoint xsi:type="MessageReadCommandSurface">
+              <OfficeTab id="TabDefault">
+                <Group id="mwFilingGroupRead">
+                  <Label resid="GroupLabel"/>
+                  <Control xsi:type="Button" id="mwFileEmailButton">
+                    <Label resid="ButtonLabel"/>
+                    <Supertip>
+                      <Title resid="ButtonLabel"/>
+                      <Description resid="ButtonTooltip"/>
+                    </Supertip>
+                    <Icon>
+                      <bt:Image size="16" resid="Icon16"/>
+                      <bt:Image size="32" resid="Icon32"/>
+                      <bt:Image size="80" resid="Icon80"/>
+                    </Icon>
+                    <Action xsi:type="ShowTaskpane">
+                      <SourceLocation resid="TaskpaneUrl"/>
+                      <!-- Keep the panel open when moving between emails, and allow several selected emails (batch filing) -->
+                      <SupportsPinning>true</SupportsPinning>
+                      <SupportsMultiSelect>true</SupportsMultiSelect>
+                    </Action>
+                  </Control>
+                </Group>
+              </OfficeTab>
+            </ExtensionPoint>
+            <!-- Button shown when writing an email (also opened by "Choose job" on the Send prompt) -->
+            <ExtensionPoint xsi:type="MessageComposeCommandSurface">
+              <OfficeTab id="TabDefault">
+                <Group id="mwFilingGroupCompose">
+                  <Label resid="GroupLabel"/>
+                  <Control xsi:type="Button" id="mwComposeButton">
+                    <Label resid="ButtonLabel"/>
+                    <Supertip>
+                      <Title resid="ButtonLabel"/>
+                      <Description resid="ComposeTooltip"/>
+                    </Supertip>
+                    <Icon>
+                      <bt:Image size="16" resid="Icon16"/>
+                      <bt:Image size="32" resid="Icon32"/>
+                      <bt:Image size="80" resid="Icon80"/>
+                    </Icon>
+                    <Action xsi:type="ShowTaskpane">
+                      <SourceLocation resid="TaskpaneUrl"/>
+                    </Action>
+                  </Control>
+                </Group>
+              </OfficeTab>
+            </ExtensionPoint>
+            <!-- "Not filed yet" bar when you start writing, and the check when Send is pressed -->
+            <ExtensionPoint xsi:type="LaunchEvent">
+              <LaunchEvents>
+                <LaunchEvent Type="OnNewMessageCompose" FunctionName="onNewMessageComposeHandler"/>
+                <LaunchEvent Type="OnMessageSend" FunctionName="onMessageSendHandler" SendMode="PromptUser"/>
+              </LaunchEvents>
+              <SourceLocation resid="WebViewRuntime.Url"/>
+            </ExtensionPoint>
+          </DesktopFormFactor>
+        </Host>
+      </Hosts>
+      <Resources>
+        <bt:Images>
+          <bt:Image id="Icon16" DefaultValue="https://mwmrp.github.io/mw-filing-addin/assets/icon-16.png"/>
+          <bt:Image id="Icon32" DefaultValue="https://mwmrp.github.io/mw-filing-addin/assets/icon-32.png"/>
+          <bt:Image id="Icon80" DefaultValue="https://mwmrp.github.io/mw-filing-addin/assets/icon-80.png"/>
+        </bt:Images>
+        <bt:Urls>
+          <bt:Url id="TaskpaneUrl" DefaultValue="https://mwmrp.github.io/mw-filing-addin/index.html"/>
+          <bt:Url id="WebViewRuntime.Url" DefaultValue="https://mwmrp.github.io/mw-filing-addin/launchevent.html"/>
+          <bt:Url id="JSRuntime.Url" DefaultValue="https://mwmrp.github.io/mw-filing-addin/launchevent.js"/>
+        </bt:Urls>
+        <bt:ShortStrings>
+          <bt:String id="GroupLabel" DefaultValue="MW Filing"/>
+          <bt:String id="ButtonLabel" DefaultValue="File email"/>
+        </bt:ShortStrings>
+        <bt:LongStrings>
+          <bt:String id="ButtonTooltip" DefaultValue="File this email to a Mann Williams job folder."/>
+          <bt:String id="ComposeTooltip" DefaultValue="Choose the job this email will be filed to when sent."/>
+        </bt:LongStrings>
+      </Resources>
+    </VersionOverrides>
+  </VersionOverrides>
+</OfficeApp>
