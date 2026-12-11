@@ -32,6 +32,17 @@ function report(message) {
 }
 report("send check script loaded");
 
+// Only the new Outlook on Windows and Outlook on the web. Anywhere else (classic Outlook, Mac, mobile) these
+// checks do nothing at all: no bar, no pop-up, no sign-in. (Unknown = allow, so a missing value never blocks.)
+function supportedOutlook() {
+  try {
+    var h = Office.context.mailbox.diagnostics.hostName;
+    return !h || h === "newOutlookWindows" || h === "OutlookWebApp";
+  } catch (e) {
+    return true;
+  }
+}
+
 // ---- Shared helpers ----
 
 function threadKey(text) {
@@ -159,6 +170,7 @@ function willFileNotice(item, job, why, done) {
 // ---- 1. When you start writing an email ----
 
 function onNewMessageComposeHandler(event) {
+  if (!supportedOutlook()) return event.completed();
   report("new email being written");
   var finished = false;
   function finish() {
@@ -202,6 +214,7 @@ function onNewMessageComposeHandler(event) {
 // ---- 2. When you press Send ----
 
 function onMessageSendHandler(event) {
+  if (!supportedOutlook()) return event.completed({ allowEvent: true });
   report("Send pressed");
   // Never leave Outlook waiting: if something goes wrong, show the error and let the user decide.
   var finished = false;
